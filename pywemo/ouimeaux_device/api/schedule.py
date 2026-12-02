@@ -99,7 +99,7 @@ def add_switch_schedule_rule(
                 StartAction=action.value,
                 EndAction=action.value,
                 SensorDuration=2,
-                Type=-1,
+                Type=-1,  # pylint: disable=duplicate-code
                 Value=-1,
                 Level=-1,
                 ZBCapabilityStart="",
