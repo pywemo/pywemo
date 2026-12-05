@@ -11,6 +11,11 @@ from lxml import etree as et
 import pywemo.ouimeaux_device.api.service as svc
 from pywemo import WeMoDevice
 from pywemo.exceptions import HTTPException, InvalidSchemaError, SOAPFault
+from pywemo.ouimeaux_device.api.xsd_types import (
+    ActionProperties,
+    ServiceDescription,
+    ServiceProperties,
+)
 
 BODY_KWARG_KEY = "body"
 HEADERS_KWARG_KEY = "headers"
@@ -324,14 +329,16 @@ class TestRequiredServicesMixin:
     """Tests for the RequiredServicesMixin class."""
 
     def test_has_service(self):
-        service = mock.create_autospec(svc.Service)
-        service.name = "svc_name"
-        service.actions = {"action": mock.create_autospec(svc.Action)}
+        properties = mock.create_autospec(ServiceProperties)
+        properties.name = "svc_name"
+        description = ServiceDescription(
+            actions=[ActionProperties(name="action", arguments=[])],
+        )
         mixin = MockRequiredService()
         mixin._attr_required_services = [
             svc.RequiredService(name="svc_name", actions=["action"])
         ]
-        mixin._check_required_services([service])
+        mixin._check_required_services([(properties, description)])
 
     def test_missing_service(self):
         mixin = MockRequiredService()
@@ -342,13 +349,15 @@ class TestRequiredServicesMixin:
             mixin._check_required_services([])
 
     def test_missing_action(self):
-        service = mock.create_autospec(svc.Service)
-        service.name = "svc_name"
-        service.actions = {"some_action": mock.create_autospec(svc.Action)}
+        properties = mock.create_autospec(ServiceProperties)
+        properties.name = "svc_name"
+        description = ServiceDescription(
+            actions=[ActionProperties(name="some_action", arguments=[])],
+        )
         mixin = MockRequiredService()
         mixin._attr_required_services = [
             svc.RequiredService(name="svc_name", actions=["action"])
         ]
 
         with pytest.raises(svc.MissingServiceError):
-            mixin._check_required_services([service])
+            mixin._check_required_services([(properties, description)])
