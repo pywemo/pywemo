@@ -121,6 +121,11 @@ class ServiceProperties:
             event_subscription_url=_get_element_text(service, "eventSubURL"),
         )
 
+    @property
+    def name(self) -> str:
+        """Service name."""
+        return self.service_type.split(":")[-2]
+
 
 @dataclass(frozen=True)
 class DeviceDescription:  # pylint: disable=too-many-instance-attributes

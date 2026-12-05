@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urljoin, urlparse
@@ -22,7 +22,12 @@ from pywemo.exceptions import (
 )
 
 from .wemo_services import WeMoAllActionsMixin
-from .xsd_types import ActionProperties, ServiceDescription, ServiceProperties
+from .xsd_types import (
+    ActionProperties,
+    DeviceDescription,
+    ServiceDescription,
+    ServiceProperties,
+)
 
 if TYPE_CHECKING:
     from .. import Device
@@ -278,26 +283,41 @@ class Action:
         return f"<Action {self.name}({', '.join(self.args)})>"
 
 
+def _fetch_service_description(
+    service: ServiceProperties, session: Session
+) -> ServiceDescription:
+    """Fetch the service description from the URL endpoint."""
+    url = session.urljoin(service.description_url)
+    xml = session.get(url).data
+
+    try:
+        description = ServiceDescription.from_xml(xml)
+    except InvalidSchemaError:
+        LOG.debug("Received invalid schema from %s: %r", url, xml)
+        raise
+    return description
+
+
 class Service(WeMoAllActionsMixin):
     """Representation of a service for a WeMo device."""
 
-    def __init__(self, device: Device, service: ServiceProperties) -> None:
+    def __init__(
+        self,
+        device: Device,
+        service: ServiceProperties,
+        *,
+        description: ServiceDescription | None = None,
+    ) -> None:
         """Create an instance of a Service."""
         self.device = device
         self._config = service
-        self.name = self.serviceType.split(":")[-2]
+        self.name = service.name
         self.actions = {}
 
-        url = device.session.urljoin(service.description_url)
-        xml = device.session.get(url).data
+        if not description:
+            description = _fetch_service_description(service, device.session)
 
-        try:
-            scpd = ServiceDescription.from_xml(xml)
-        except InvalidSchemaError:
-            LOG.debug("Received invalid schema from %s: %r", url, xml)
-            raise
-
-        for action in scpd.actions:
+        for action in description.actions:
             act = Action(self, action)
             self.actions[act.name] = act
             setattr(self, act.name, act)
@@ -323,6 +343,37 @@ class Service(WeMoAllActionsMixin):
 
 
 @dataclass(frozen=True)
+class _ResolvedDescriptions:
+    """Device and Service descriptions resolved from the XML endpoints."""
+
+    device: DeviceDescription
+    services: Sequence[tuple[ServiceProperties, ServiceDescription]]
+
+    @classmethod
+    def from_setup_url(
+        cls, url: str, *, session: Session | None = None
+    ) -> _ResolvedDescriptions:
+        """Resolve descriptions from the given setup url."""
+        if not session:
+            session = Session(url)
+
+        xml = session.get(url).data
+        try:
+            device = DeviceDescription.from_xml(xml)
+        except InvalidSchemaError:
+            LOG.debug("Received invalid schema from %s: %r", url, xml)
+            raise
+
+        svc_props = device._services  # pylint: disable=protected-access
+        services = zip(
+            svc_props,
+            (_fetch_service_description(prop, session) for prop in svc_props),
+            strict=True,
+        )
+        return cls(device=device, services=list(services))
+
+
+@dataclass(frozen=True)
 class RequiredService:
     """Specifies the service name and actions that are required for a class."""
 
@@ -337,12 +388,14 @@ class RequiredServicesMixin:  # pylint: disable=too-few-public-methods
     def _required_services(self) -> list[RequiredService]:
         return []
 
-    def _check_required_services(self, services: Iterable[Service]) -> None:
+    def _check_required_services(
+        self, services: Sequence[tuple[ServiceProperties, ServiceDescription]]
+    ) -> None:
         """Validate that all required services are found."""
         all_services: dict[str, set[str]] = defaultdict(set)
-        for supported_service in services:
-            all_services[supported_service.name].update(
-                supported_service.actions
+        for properties, description in services:
+            all_services[properties.name].update(
+                action.name for action in description.actions
             )
 
         missing_actions: dict[str, set[str]] = defaultdict(set)
