@@ -8,6 +8,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Sequence
+from dataclasses import fields
 from typing import Any
 
 import requests
@@ -30,6 +31,7 @@ from .api.service import (
     RequiredServicesMixin,
     Service,
     Session,
+    _ResolvedDescriptions,
 )
 from .api.wemo_services import WeMoServiceTypesMixin
 from .api.wifi_setup import encrypt_password
@@ -115,20 +117,24 @@ class Device(DeviceDescription, RequiredServicesMixin, WeMoServiceTypesMixin):
         self.basic_state_params: dict[str, str] = {}
         self._reconnect_lock = threading.Lock()
         self.session = Session(url)
-        xml = self.session.get(url).data
 
-        try:
-            super().__init__(**DeviceDescription.dict_from_xml(xml))
-        except InvalidSchemaError:
-            LOG.debug("Received invalid schema from %s: %r", url, xml)
-            raise
+        descriptions = _ResolvedDescriptions.from_setup_url(
+            url, session=self.session
+        )
 
-        self.services = {}
-        for svc in self._services:
-            service = Service(self, svc)
+        super().__init__(
+            **{
+                f.name: getattr(descriptions.device, f.name)
+                for f in fields(descriptions.device)
+            }
+        )
+
+        self.services: dict[str, Service] = {}
+        for svc, description in descriptions.services:
+            service = Service(self, svc, description=description)
             self.services[service.name] = service
             setattr(self, service.name, service)
-        self._check_required_services(self.services.values())
+        self._check_required_services(descriptions.services)
 
     @property
     def _required_services(self) -> list[RequiredService]:
