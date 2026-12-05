@@ -45,6 +45,7 @@ test = [
   "pytest-vcr>=1.0.2",
   "coverage>=7.17.2",
   "hypothesis>=6.170.15",
+  "tzdata; sys_platform == 'win32'",
 ]
 docs = [
   "pdoc>=16.0.0",
