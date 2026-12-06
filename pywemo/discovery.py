@@ -161,7 +161,7 @@ def _create_device(
         # a WeMo product without a custom class yet.  So attempt to return a
         # basic object to allow manual interaction.
         try:
-            device = UnsupportedDevice(location)
+            device = UnsupportedDevice(location, _descriptions=descriptions)
         except PyWeMoException:
             LOG.exception("Device setup failed %s %s", udn, location)
         else:
