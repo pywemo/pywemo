@@ -148,7 +148,7 @@ def make_device(device_class, *args):
             pass
 
         def _check_required_services(self, services):
-            for service in self._required_services:
+            for service in self._required_services():
                 service_mock = mock.Mock()
                 for action, return_value in MOCK_SERVICE_RETURN_VALUES.get(
                     service.name, {}

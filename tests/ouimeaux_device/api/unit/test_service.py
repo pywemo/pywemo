@@ -318,11 +318,11 @@ class TestService:
 class MockRequiredService(svc.RequiredServicesMixin):
     """Mock for the RequiredServicesMixin class."""
 
-    _attr_required_services: list[svc.RequiredService] = []
+    _attr_required_services: list[svc.RequiredService]
 
-    @property
-    def _required_services(self) -> list[svc.RequiredService]:
-        return self._attr_required_services
+    @classmethod
+    def _required_services(cls) -> list[svc.RequiredService]:
+        return cls._attr_required_services
 
 
 class TestRequiredServicesMixin:
@@ -334,14 +334,14 @@ class TestRequiredServicesMixin:
         description = ServiceDescription(
             actions=[ActionProperties(name="action", arguments=[])],
         )
-        mixin = MockRequiredService()
+        mixin = MockRequiredService
         mixin._attr_required_services = [
             svc.RequiredService(name="svc_name", actions=["action"])
         ]
         mixin._check_required_services([(properties, description)])
 
     def test_missing_service(self):
-        mixin = MockRequiredService()
+        mixin = MockRequiredService
         mixin._attr_required_services = [
             svc.RequiredService(name="svc_name", actions=["action"])
         ]
@@ -354,7 +354,7 @@ class TestRequiredServicesMixin:
         description = ServiceDescription(
             actions=[ActionProperties(name="some_action", arguments=[])],
         )
-        mixin = MockRequiredService()
+        mixin = MockRequiredService
         mixin._attr_required_services = [
             svc.RequiredService(name="svc_name", actions=["action"])
         ]

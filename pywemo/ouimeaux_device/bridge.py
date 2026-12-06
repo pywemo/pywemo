@@ -74,9 +74,9 @@ class Bridge(Device):
             name=self.name, lights=len(self.lights), groups=len(self.groups)
         )
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
-        return super()._required_services + [
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
+        return super()._required_services() + [
             RequiredService(name="basicevent", actions=["GetMacAddr"]),
             RequiredService(
                 name="bridge",

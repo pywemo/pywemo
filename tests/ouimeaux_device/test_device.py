@@ -244,7 +244,7 @@ class TestDevice:
             "smartsetup",
             "manufacture",
         ]
-        assert device._required_services == [
+        assert device._required_services() == [
             RequiredService(name="basicevent", actions=["GetBinaryState"])
         ]
 

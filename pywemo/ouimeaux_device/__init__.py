@@ -136,9 +136,9 @@ class Device(DeviceDescription, RequiredServicesMixin, WeMoServiceTypesMixin):
             setattr(self, service.name, service)
         self._check_required_services(descriptions.services)
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
-        return super()._required_services + [
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
+        return super()._required_services() + [
             RequiredService(name="basicevent", actions=["GetBinaryState"])
         ]
 

@@ -75,5 +75,5 @@ class TestLongPress:
             long_press.RequiredService(
                 name="rules", actions=["FetchRules", "StoreRules"]
             )
-            in device._required_services
+            in device._required_services()
         )

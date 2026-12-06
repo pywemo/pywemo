@@ -12,9 +12,9 @@ class Dimmer(Switch):
 
     _brightness: int | None = None
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
-        return super()._required_services + [
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
+        return super()._required_services() + [
             RequiredService(name="basicevent", actions=["SetBinaryState"]),
         ]
 

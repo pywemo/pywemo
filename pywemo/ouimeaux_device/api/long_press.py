@@ -94,9 +94,9 @@ class LongPressMixin(RequiredServicesMixin):
 
     EVENT_TYPE_LONG_PRESS = "LongPress"
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
-        return super()._required_services + [
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
+        return super()._required_services() + [
             RequiredService(name="rules", actions=["FetchRules", "StoreRules"])
         ]
 
