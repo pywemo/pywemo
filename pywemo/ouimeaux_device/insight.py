@@ -52,9 +52,9 @@ class Insight(Switch):
         super().__init__(*args, **kwargs)
         self.update_insight_params()
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
-        return super()._required_services + [
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
+        return super()._required_services() + [
             RequiredService(name="insight", actions=["GetInsightParams"]),
         ]
 

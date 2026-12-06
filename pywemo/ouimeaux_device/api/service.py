@@ -384,12 +384,13 @@ class RequiredService:
 class RequiredServicesMixin:  # pylint: disable=too-few-public-methods
     """Provide and check for required services."""
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
         return []
 
+    @classmethod
     def _check_required_services(
-        self, services: Sequence[tuple[ServiceProperties, ServiceDescription]]
+        cls, services: Sequence[tuple[ServiceProperties, ServiceDescription]]
     ) -> None:
         """Validate that all required services are found."""
         all_services: dict[str, set[str]] = defaultdict(set)
@@ -400,7 +401,7 @@ class RequiredServicesMixin:  # pylint: disable=too-few-public-methods
 
         missing_actions: dict[str, set[str]] = defaultdict(set)
 
-        for service in self._required_services:
+        for service in cls._required_services():
             if service.name not in all_services:
                 missing_actions[service.name].update(service.actions)
                 continue

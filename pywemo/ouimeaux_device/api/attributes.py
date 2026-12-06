@@ -44,9 +44,9 @@ class AttributeDevice(Switch):
         super().__init__(*args, **kwargs)
         self.update_attributes()
 
-    @property
-    def _required_services(self) -> list[RequiredService]:
-        return super()._required_services + [
+    @classmethod
+    def _required_services(cls) -> list[RequiredService]:
+        return super()._required_services() + [
             RequiredService(
                 name="deviceevent", actions=["GetAttributes", "SetAttributes"]
             ),
