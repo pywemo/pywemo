@@ -62,8 +62,8 @@ def test_rule_rows_match_the_wemo_app(rdb):
         "Name": "On",
         "Type": "Simple Switch",
         "RuleOrder": 2,
-        "StartDate": "12201983",
-        "EndDate": "12201983",
+        "StartDate": "01012000",
+        "EndDate": "12312099",
         "State": "1",
         "Sync": "NOSYNC",
     }

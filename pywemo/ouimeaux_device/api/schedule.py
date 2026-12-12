@@ -81,8 +81,8 @@ def add_switch_schedule_rule(
         Name=name,
         Type=RULE_TYPE_SIMPLE_SWITCH,
         RuleOrder=2,
-        StartDate="12201983",
-        EndDate="12201983",
+        StartDate="01012000",
+        EndDate="12312099",
         State="1",
         Sync="NOSYNC",
     )
