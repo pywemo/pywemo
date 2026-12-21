@@ -111,14 +111,16 @@ class Device(DeviceDescription, RequiredServicesMixin, WeMoServiceTypesMixin):
 
     EVENT_TYPE_BINARY_STATE = "BinaryState"
 
-    def __init__(self, url: str) -> None:
+    def __init__(
+        self, url: str, *, _descriptions: _ResolvedDescriptions | None = None
+    ) -> None:
         """Create a WeMo device."""
         self._state: int | None = None
         self.basic_state_params: dict[str, str] = {}
         self._reconnect_lock = threading.Lock()
         self.session = Session(url)
 
-        descriptions = _ResolvedDescriptions.from_setup_url(
+        descriptions = _descriptions or _ResolvedDescriptions.from_setup_url(
             url, session=self.session
         )
 
