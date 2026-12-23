@@ -56,6 +56,25 @@ After connecting, if the ``pywemo.discover_devices()`` doesn't work, you can get
     >>> device.setup(ssid='MY SSID', password='MY NETWORK PASSWORD')
     ('1', 'success')
 
+Long Press
+----------
+WeMo light switches and dimmers can report a long press (holding the button for 2 seconds) to pywemo.
+``device.ensure_long_press_virtual_device()`` adds a rule on the device that sends the press to a "pywemo virtual device".
+For the press to reach pywemo, all of the following must hold:
+
+1. **The device must find the virtual device with SSDP.**
+   Every few minutes the device sends an SSDP ``M-SEARCH`` to ``239.255.255.250:1900`` for ``urn:Belkin:service:basicevent:1``.
+   ``pywemo.ssdp.DiscoveryResponder`` answers it with the address of the virtual device.
+   Multicast does not reach a Docker container that uses bridge networking, so the device never learns that address.
+   Run pywemo with host networking, or run an SSDP responder on the host.
+2. **The device must reach the pywemo HTTP server.**
+   The device fetches ``setup.xml`` from ``pywemo.SubscriptionRegistry``, subscribes to it, and sends each press there as a ``SetBinaryState`` request.
+   If pywemo runs behind NAT, for example in a container, publish the HTTP server port and set ``PYWEMO_CALLBACK_ADDRESS`` to the ``host:port`` that the device can reach.
+3. **The device clock must be set.**
+   A device whose clock is unset has been observed to ignore its rules, long press rules included, without any error.
+   Without the Belkin cloud nothing sets the clock any more, and such a device can report a date in January 2000.
+   ``ensure_long_press_virtual_device()`` sets the clock; call ``pywemo.ouimeaux_device.api.schedule.sync_time(device)`` again after the device loses power.
+
 Unknown Products
 ----------------
 If both methods above are not successful, then ``pywemo`` may not support your WeMo product yet.
