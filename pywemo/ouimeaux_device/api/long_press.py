@@ -6,6 +6,17 @@ seconds. A person can press the button for 2 seconds and, based on the rules
 configured for the device, it will turn on/off/toggle other Wemo devices on the
 network. The methods in this mixin allow editing of the devices that are
 controlled by a long press.
+
+A device whose clock is unset has been observed to ignore its rules, long press
+rules included, without reporting an error. Such a device can report a date in
+January 2000.
+ensure_long_press_virtual_device therefore also sets the device clock with
+schedule.sync_time.
+
+To deliver a long press to pywemo, the device must also be able to find the
+pywemo virtual device: it searches for it with SSDP multicast (UDP port 1900),
+which the ssdp.DiscoveryResponder answers, and then sends the press to the
+subscribe.SubscriptionRegistry HTTP server.
 """
 
 from __future__ import annotations
@@ -15,7 +26,9 @@ from collections.abc import Iterable
 from enum import Enum
 from typing import no_type_check
 
+from ...exceptions import PyWeMoException
 from .rules_db import RuleDevicesRow, RulesDb, RulesRow, rules_db_from_device
+from .schedule import sync_time
 from .service import RequiredService, RequiredServicesMixin
 
 LOG = logging.getLogger(__name__)
@@ -162,8 +175,28 @@ class LongPressMixin(RequiredServicesMixin):
         The ensure_long_press_virtual_device method ensures that the pywemo
         virtual device is configured in the rules database for when a long
         press rule is triggered.
+
+        It also sets the device clock, because a device whose clock is unset
+        ignores its rules. A failure to set the clock is logged and does not
+        prevent the rule from being configured.
         """
         self.add_long_press_udns([VIRTUAL_DEVICE_UDN])
+        self._sync_time_for_rules()
+
+    @no_type_check
+    def _sync_time_for_rules(self) -> None:
+        """Set the device clock so that the device runs its rules."""
+        if "timesync" not in getattr(self, "services", {}):
+            return
+        try:
+            sync_time(self)
+        except PyWeMoException as err:
+            LOG.warning(
+                "Could not set the clock of %s; its long press rule will not "
+                "run until the clock is set: %s",
+                self.name,
+                err,
+            )
 
     def remove_long_press_virtual_device(self) -> None:
         """Remove the pywemo virtual device from the long press."""
