@@ -72,8 +72,8 @@ For the press to reach pywemo, all of the following must hold:
    If pywemo runs behind NAT, for example in a container, publish the HTTP server port and set ``PYWEMO_CALLBACK_ADDRESS`` to the ``host:port`` that the device can reach.
 3. **The device clock must be set.**
    A device whose clock is unset has been observed to ignore its rules, long press rules included, without any error.
-   Without the Belkin cloud nothing sets the clock any more, and such a device can report a date in January 2000.
-   ``ensure_long_press_virtual_device()`` sets the clock; call ``pywemo.ouimeaux_device.api.schedule.sync_time(device)`` again after the device loses power.
+   Such a device can report a date in January 2000.
+   ``ensure_long_press_virtual_device()`` sets the clock; if it is unset again later, call ``pywemo.ouimeaux_device.api.schedule.sync_time(device)``.
 
 Unknown Products
 ----------------

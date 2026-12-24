@@ -8,8 +8,8 @@ network. The methods in this mixin allow editing of the devices that are
 controlled by a long press.
 
 A device whose clock is unset has been observed to ignore its rules, long press
-rules included, without reporting an error. Without the Belkin cloud nothing
-sets the clock any more, and such a device can report a date in January 2000.
+rules included, without reporting an error. Such a device can report a date in
+January 2000.
 ensure_long_press_virtual_device therefore also sets the device clock with
 schedule.sync_time.
 
